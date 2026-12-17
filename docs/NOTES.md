@@ -881,3 +881,14 @@ Postgres, Kafka and the APIs have no rule, so nothing outside can reach them; th
 4. **Containers need IMDS hop limit 2.** With IMDSv2 and the default limit of 1, the token can't make the extra network hop into a container, so Bedrock calls would fail without credentials.
 5. **`aws ssm wait command-executed` gives up after about 100 s.** Rollouts take minutes, so the workflow polls instead.
 6. **New advisories appear without any code change.** A `braces` advisory with no fixed version reached us only through a dev-only linter. Runtime dependencies still block CI; dev tooling now warns.
+
+## 15. MCP server for the account tools
+
+The assistant's four read-only tools now also run as a Model Context Protocol server (`services/assistant-service/assistant/mcp_server.py`), on the official Python SDK (`mcp` 2.3.0, where `FastMCP` became `MCPServer`). Claude Desktop, Claude Code or any agent can pull a cardholder's spending into its own context.
+
+- **One code path:** each MCP tool calls the same `ToolExecutor` the chat endpoint uses, so the date, range and limit checks are shared, not copied.
+- **The card is the operator's choice:** it's fixed at startup (`--card-id` / `CARDFLOW_CARD_ID`), and no tool has a card parameter. This is the MCP version of "the card comes from the session, not the model".
+- **Redaction moved to the edge:** in chat, tool output is redacted before it goes to Claude. Over MCP the client's model is the reader, so the server redacts every result before it leaves.
+- **Read-only is advertised too:** each tool carries `readOnlyHint: true, destructiveHint: false`, so clients can see they are safe to call without a confirmation step.
+- **Tests use a real MCP client in-process** (`mcp.Client(server)`), so they cover the protocol layer (tool listing, schemas, error results), not just the Python functions. 15 tests; the suite is now 67.
+- **`--demo`** serves the eval fixture cardholder, so the server can be tried in Claude Desktop with no Docker stack and no API key.

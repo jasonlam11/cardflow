@@ -13,3 +13,5 @@ psycopg-pool==3.3.3
 prometheus-client==0.26.0
 # Our own HTTP calls to ledger-service (the Anthropic SDK uses its own httpx2 internally)
 httpx==0.28.1
+# MCP server exposing the read-only account tools (assistant/mcp_server.py)
+mcp==2.3.0

@@ -23,6 +23,7 @@ Then open **http://127.0.0.1:3000**:
 - **Review queue:** charges the fraud model flagged, with the score and the top reasons. Approve or reject with a note.
 - **Transactions / Overview:** live traffic, decline reasons, cards (always masked to the last 4 digits).
 - **Assistant:** ask "How much did I spend last month?" or "Is a 7-hour flight delay covered?". Without an API key it runs in a clearly labelled demo mode; set `ANTHROPIC_API_KEY` in `.env` to use Claude.
+- **MCP:** the assistant's read-only account tools also run as an MCP server you can plug into Claude Desktop or Claude Code. See [assistant-service › MCP server](services/assistant-service/README.md#mcp-server).
 
 `make help` lists everything else (tests, load tests, evals, retraining). `make down` stops the stack; data is kept.
 
@@ -150,7 +151,7 @@ Run them locally with `make tf-test` (free, no account).
 | ledger-service | Double-entry rules (incl. raw-SQL DB constraint tests), consumer dedupe, DLT | `make test-ledger` | 51 |
 | authorization-service | Idempotency, row locking under concurrency, outbox under Kafka outage, circuit breaker, review conflicts | `make test-auth` | 59 |
 | fraud-service | Feature math, API, Postgres history, **model quality gate** (retrains from scratch) | `make test-fraud` | 28 |
-| assistant-service | Guardrails against a scripted misbehaving model, tool scope, retrieval, pgvector, Bedrock client (faked) | `make test-assistant` | 52 |
+| assistant-service | Guardrails against a scripted misbehaving model, tool scope, retrieval, pgvector, Bedrock client (faked), MCP server via a real MCP client | `make test-assistant` | 67 |
 | simulator | Dataset realism and determinism | `make test-sim` | 17 |
 | dashboard | Components, BFF input handling (Vitest); review + chat flows in a real browser (Playwright) | `npm test`, `npm run test:e2e` | 26 + 9 |
 | end-to-end | Exactly-once under retries, Kafka outage, fraud-service outage | `make e2e` | 4 |
